@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Currency Converter</title>
+    <link rel="stylesheet" href="/static/web_style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>💱Currency Converter</h1>
+                <p>Real-time exchange rates with advanced features</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel: Conversion -->
+            <section class="panel conversion-panel">
+                <h2>Convert Currency</h2>
+                
+                <!-- Amount Input -->
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <div class="amount-with-mic">
+                        <input type="number" id="amount" placeholder="Enter amount" value="100" min="0" step="0.01">
+                        <button id="voice-btn" title="Speak amount and currencies" class="mic-btn">🎤</button>
+                    </div>
+                    <div id="voice-recognized" class="voice-recognized" aria-live="polite"></div>
+                </div>
+
+                <!-- From Currency -->
+                <div class="form-group">
+                    <label for="from-currency">From</label>
+                    <select id="from-currency">
+                        {% for curr in currencies %}
+                        <option value="{{ curr }}" {% if curr == 'USD' %}selected{% endif %}>{{ curr }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- To Currencies (Multi-select) -->
+                <div class="form-group">
+                    <label for="to-currencies">To (select multiple)</label>
+                    <div class="currency-grid">
+                        {% for curr in currencies %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="to-currency" value="{{ curr }}" {% if curr in popular %}checked{% endif %}>
+                            {{ curr }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button id="convert-btn" class="btn btn-primary">Convert</button>
+                    <button id="popular-btn" class="btn btn-secondary">Popular Only</button>
+                    <button id="swap-btn" class="btn btn-secondary">Swap</button>
+                </div>
+
+                <!-- Results -->
+                <div id="results" class="results-section hidden">
+                    <h3>Results</h3>
+                    <div id="results-list" class="results-list"></div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Converting...</p>
+                </div>
+            </section>
+
+            <!-- Right Panel: Trend & History -->
+            <section class="panel trend-panel">
+                <h2>Historical Trend</h2>
+                
+                <!-- Trend Controls -->
+                <div class="trend-controls">
+                    <div class="form-group">
+                        <label for="trend-symbol">Symbol</label>
+                        <select id="trend-symbol">
+                            {% for curr in currencies %}
+                            <option value="{{ curr }}" {% if curr == 'INR' %}selected{% endif %}>{{ curr }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trend-days">Range (days)</label>
+                        <select id="trend-days">
+                            <option value="7">7 days</option>
+                            <option value="30">30 days</option>
+                            <option value="90">90 days</option>
+                        </select>
+                    </div>
+                    <button id="trend-btn" class="btn btn-primary">Show Trend</button>
+                </div>
+
+                <!-- Chart Canvas -->
+                <div id="chart-container" class="chart-container hidden">
+                    <canvas id="trendChart"></canvas>
+                </div>
+
+                <p id="chart-message" class="chart-message">Select a currency and click "Show Trend" to view historical rates</p>
+            </section>
+        </main>
+
+        <!-- Utilities Section -->
+        <section class="utilities-section">
+            <h2>Utilities</h2>
+            <div class="utilities-grid">
+                <div class="utility-card">
+                    <h3>Quick Calculator</h3>
+                    <input type="text" id="calculator-input" placeholder="e.g., 100 * 1.05 + 20">
+                    <button id="calc-btn" class="btn btn-small">Calculate</button>
+                    <p id="calc-result"></p>
+                </div>
+
+                <div class="utility-card">
+                    <h3>Theme</h3>
+                    <div class="theme-toggle">
+                        <label class="radio-label">
+                            <input type="radio" name="theme" value="light" checked>
+                            Light
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="theme" value="dark">
+                            Dark
+                        </label>
+                    </div>
+                </div>
+
+                <div class="utility-card">
+                    <h3>Export</h3>
+                    <button id="export-btn" class="btn btn-small">Export Popular Rates (CSV)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Live rates from exchangerate.host • Made with ✨</p>
+        </footer>
+    </div>
+
+    <script src="/static/web_script.js"></script>
+</body>
+</html>
